@@ -33,6 +33,7 @@ jobs:
           grep -q '^torch==' requirements-win.txt
           grep -q '^accelerate==' requirements-win.txt
           grep -q '^bitsandbytes==' requirements-win.txt
+          grep -q '^peft==' requirements-win.txt
       - run: uvx pip-audit==2.10.1 -r requirements-win.txt --no-deps --disable-pip --strict
 
   # gitleaks CLI, not gitleaks-action: on push the action scans only the pushed range (and fails on a root commit).
