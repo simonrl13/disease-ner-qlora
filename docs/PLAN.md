@@ -47,6 +47,15 @@ Each step ends with a commit. Nothing is scored before step 3 is committed.
 7. **Dev phase.** Base zero-shot and 3-shot on full dev. QLoRA grid (pre-registration §5) scored on full dev.
    Pick the QLoRA config and the stronger base variant by dev F1.
 8. **Test phase.** Each of the three final systems scored on test exactly once. Bootstrap CIs.
+
+   **False-positive breakdown,** for B0, B3 and Q on test. This is descriptive reporting, added 2026-12-04 before any
+   test run, and changes no rule. Each false positive is classed as one of:
+   - a span that doesn't overlap any gold span;
+   - a span that overlaps a gold span with the wrong boundary;
+   - a string that matches no tokens in the sentence (a phantom).
+
+   It is the same breakdown already reported for dev. It shows how much of any gain from Q comes from learning the
+   corpus's tokenization format, such as spaced parentheses and hyphens, rather than from recognising more diseases.
 9. **Write-up.** README results table with exactly what was measured, deviations log, limitations.
 
 ## Hardware and run logging
