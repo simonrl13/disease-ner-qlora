@@ -100,6 +100,27 @@ doi:10.1016/j.jbi.2013.12.006.
   - Disease Name Normalization with Pairwise Learning to Rank (PubMed 23969135).
 - **Conversion repo:** it has no licence file. Only its data files are downloaded, and none of its code is used.
 
+## Reproduce
+
+These steps are for Windows with an NVIDIA GPU, with git, uv and Python 3.12 available. The data, model weights and
+`runs/` aren't in git.
+
+1. **Install and set up the hook:** `uv sync --frozen --all-groups`, then `uv run pre-commit install`.
+2. **Get the data:** `uv run python -I scripts/get_data.py`. It downloads from the pinned commit and checks every file
+   against its git blob hash. Then `git diff --exit-code data/SHA256SUMS` must show no change.
+3. **Download the model once,** from the pinned revision. `infer.py` loads with `HF_HUB_OFFLINE=1`.
+
+   ```text
+   set HF_HUB_DISABLE_TELEMETRY=1
+   uv run python -c "from huggingface_hub import snapshot_download; snapshot_download('Qwen/Qwen3-4B-Instruct-2507', revision='cdbee75f17c01a7cc42f958dc650907174af0554', allow_patterns=['*.json', '*.safetensors', '*.txt'])"
+   ```
+
+   The allowed patterns cover the safetensors weights and the config and tokenizer files. No code is downloaded.
+4. **Run the checks:** `uv run pytest -q`, then `uv run python -m scripts.prerun_checks`. The second must reproduce
+   `docs/prerun_checks.json`.
+5. **Run inference:** `uv run python -m ner.infer run <B0|B3|Q> <smoke|dev|test>`. See the docstring in
+   `ner/infer.py`. Scored runs need a clean git tree. Outputs are never overwritten, and test needs `--test-once`.
+
 ## Model
 
 [Qwen/Qwen3-4B-Instruct-2507](https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507) at revision
