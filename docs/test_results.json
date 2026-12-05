@@ -1,0 +1,254 @@
+{
+  "base": "B0",
+  "q_adapter": "lr2e-04-ep2",
+  "bootstrap": {
+    "resamples": 10000,
+    "seed": 20261126
+  },
+  "full": {
+    "systems": {
+      "B0": {
+        "n": 940,
+        "tp": 408,
+        "fp": 664,
+        "fn": 552,
+        "precision": 0.3805970149253731,
+        "recall": 0.425,
+        "f1": 0.4015748031496063,
+        "invalid": 0,
+        "invalid_rate": 0.0,
+        "fp_breakdown": {
+          "no_overlap": 426,
+          "boundary": 102,
+          "phantom": 136
+        }
+      },
+      "B3": {
+        "n": 940,
+        "tp": 433,
+        "fp": 748,
+        "fn": 527,
+        "precision": 0.36663844199830653,
+        "recall": 0.4510416666666667,
+        "f1": 0.4044838860345633,
+        "invalid": 0,
+        "invalid_rate": 0.0,
+        "fp_breakdown": {
+          "no_overlap": 523,
+          "boundary": 106,
+          "phantom": 119
+        }
+      },
+      "Q": {
+        "n": 940,
+        "tp": 846,
+        "fp": 125,
+        "fn": 114,
+        "precision": 0.8712667353244078,
+        "recall": 0.88125,
+        "f1": 0.8762299326773691,
+        "invalid": 0,
+        "invalid_rate": 0.0,
+        "fp_breakdown": {
+          "no_overlap": 51,
+          "boundary": 74,
+          "phantom": 0
+        }
+      }
+    },
+    "primary": {
+      "comparison": "Q - B0",
+      "diff": 0.47465512952776284,
+      "ci95": [
+        0.438686643621275,
+        0.5100719042473767
+      ],
+      "verdict": "fine-tuning helped"
+    },
+    "secondary_point_differences": {
+      "Q - B3": 0.47174604664280584,
+      "B3 - B0": 0.002909082884957004
+    }
+  },
+  "amendment1": {
+    "excluded_test_indices": [
+      36
+    ],
+    "excluded_sentences": [
+      "Hereditary deficiency of the fifth component of complement in man ."
+    ],
+    "systems": {
+      "B0": {
+        "n": 939,
+        "tp": 408,
+        "fp": 663,
+        "fn": 551,
+        "precision": 0.38095238095238093,
+        "recall": 0.4254431699687174,
+        "f1": 0.4019704433497537,
+        "invalid": 0,
+        "invalid_rate": 0.0,
+        "fp_breakdown": {
+          "no_overlap": 426,
+          "boundary": 102,
+          "phantom": 135
+        }
+      },
+      "B3": {
+        "n": 939,
+        "tp": 433,
+        "fp": 747,
+        "fn": 526,
+        "precision": 0.36694915254237287,
+        "recall": 0.45151199165797706,
+        "f1": 0.40486208508648897,
+        "invalid": 0,
+        "invalid_rate": 0.0,
+        "fp_breakdown": {
+          "no_overlap": 523,
+          "boundary": 106,
+          "phantom": 118
+        }
+      },
+      "Q": {
+        "n": 939,
+        "tp": 845,
+        "fp": 125,
+        "fn": 114,
+        "precision": 0.8711340206185567,
+        "recall": 0.881126173096976,
+        "f1": 0.8761016070502852,
+        "invalid": 0,
+        "invalid_rate": 0.0,
+        "fp_breakdown": {
+          "no_overlap": 51,
+          "boundary": 74,
+          "phantom": 0
+        }
+      }
+    },
+    "primary": {
+      "comparison": "Q - B0",
+      "diff": 0.4741311637005315,
+      "ci95": [
+        0.4392399260302267,
+        0.5089974963615396
+      ],
+      "verdict": "fine-tuning helped"
+    },
+    "secondary_point_differences": {
+      "Q - B3": 0.4712395219637962,
+      "B3 - B0": 0.0028916417367352842
+    }
+  },
+  "run_summaries": {
+    "B0": {
+      "time": "2026-12-05T04:32:54.099955+00:00",
+      "system": "B0",
+      "split": "test",
+      "adapter": null,
+      "n": 940,
+      "commit": "3d01ee20851eb34fee18348b87074b3c7d7bb96d",
+      "dirty": false,
+      "model": "Qwen/Qwen3-4B-Instruct-2507",
+      "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+      "torch": "2.15.0+cu134",
+      "transformers": "5.22.2",
+      "bitsandbytes": "0.50.2",
+      "BNB_CUDA_VERSION": null,
+      "gpu": "NVIDIA GeForce RTX 5050 Laptop GPU",
+      "free_vram_at_start_gib": 6.904,
+      "total_vram_gib": 7.933,
+      "free_vram_after_load_gib": 4.184,
+      "tp": 408,
+      "fp": 664,
+      "fn": 552,
+      "precision": 0.3806,
+      "recall": 0.425,
+      "f1": 0.4016,
+      "invalid": 0,
+      "invalid_rate": 0.0,
+      "hit_limit": 0,
+      "sec_mean": 2.669,
+      "sec_p50": 1.47,
+      "sec_p95": 9.288,
+      "wall_seconds": 2510.5,
+      "peak_alloc_gib": 2.78,
+      "peak_reserved_gib": 2.822,
+      "prompt_tokens_mean": 117.5,
+      "output_tokens_mean": 8.4
+    },
+    "B3": {
+      "time": "2026-12-05T04:42:43.296081+00:00",
+      "system": "B3",
+      "split": "test",
+      "adapter": null,
+      "n": 940,
+      "commit": "3d01ee20851eb34fee18348b87074b3c7d7bb96d",
+      "dirty": false,
+      "model": "Qwen/Qwen3-4B-Instruct-2507",
+      "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+      "torch": "2.15.0+cu134",
+      "transformers": "5.22.2",
+      "bitsandbytes": "0.50.2",
+      "BNB_CUDA_VERSION": null,
+      "gpu": "NVIDIA GeForce RTX 5050 Laptop GPU",
+      "free_vram_at_start_gib": 6.904,
+      "total_vram_gib": 7.933,
+      "free_vram_after_load_gib": 4.184,
+      "tp": 433,
+      "fp": 748,
+      "fn": 527,
+      "precision": 0.3666,
+      "recall": 0.451,
+      "f1": 0.4045,
+      "invalid": 0,
+      "invalid_rate": 0.0,
+      "hit_limit": 0,
+      "sec_mean": 0.599,
+      "sec_p50": 0.488,
+      "sec_p95": 1.341,
+      "wall_seconds": 563.5,
+      "peak_alloc_gib": 2.825,
+      "peak_reserved_gib": 2.896,
+      "prompt_tokens_mean": 330.5,
+      "output_tokens_mean": 9.0
+    },
+    "Q": {
+      "time": "2026-12-05T04:55:37.615413+00:00",
+      "system": "Q",
+      "split": "test",
+      "adapter": "adapters/lr2e-04-ep2",
+      "n": 940,
+      "commit": "3d01ee20851eb34fee18348b87074b3c7d7bb96d",
+      "dirty": false,
+      "model": "Qwen/Qwen3-4B-Instruct-2507",
+      "revision": "cdbee75f17c01a7cc42f958dc650907174af0554",
+      "torch": "2.15.0+cu134",
+      "transformers": "5.22.2",
+      "bitsandbytes": "0.50.2",
+      "BNB_CUDA_VERSION": null,
+      "gpu": "NVIDIA GeForce RTX 5050 Laptop GPU",
+      "free_vram_at_start_gib": 6.904,
+      "total_vram_gib": 7.933,
+      "free_vram_after_load_gib": 3.938,
+      "tp": 846,
+      "fp": 125,
+      "fn": 114,
+      "precision": 0.8713,
+      "recall": 0.8812,
+      "f1": 0.8762,
+      "invalid": 0,
+      "invalid_rate": 0.0,
+      "hit_limit": 0,
+      "sec_mean": 0.795,
+      "sec_p50": 0.511,
+      "sec_p95": 2.45,
+      "wall_seconds": 747.4,
+      "peak_alloc_gib": 2.903,
+      "peak_reserved_gib": 3.027,
+      "prompt_tokens_mean": 117.5,
+      "output_tokens_mean": 7.6
+    }
+  }
+}

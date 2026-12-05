@@ -9,7 +9,7 @@ and training and everything after it run on an RTX 5050 Laptop GPU (8 GB). See d
 question here is narrower: base model (zero-shot and 3-shot) against the same model after QLoRA, under one
 pre-registered protocol.
 
-**Status:** pre-registered, no results yet. See [docs/PLAN.md](docs/PLAN.md) and the
+**Status:** test results are in (2026-12-05), below. See [docs/PLAN.md](docs/PLAN.md) and the
 [pre-registration](docs/PREREGISTRATION.md), which was committed before any data download, model output or score, in
 commit `6909410ee1031ddedbffa448194ca6515b3a0c70` (2026-11-26).
 
@@ -62,7 +62,63 @@ These come from `scripts/prerun_checks.py`, and the full output is in
 
 ## Results
 
-Everything is reported exactly as measured, including failures and deviations. **Test has not been run.**
+Everything is reported exactly as measured, including failures and deviations.
+
+### Test (2026-12-05)
+
+Each system was run on the full test split (940 sentences) exactly once, on the RTX 5050 Laptop GPU, from clean
+commit `3d01ee2`, after every dev decision was committed: base comparator B0 (`9876b52`), Q = lr 2e-4, epoch 2
+(`8ae09e4`). The analysis code (`ner/analyze.py`) was committed in `3d01ee2`, before the runs. Full output is in
+[docs/test_results.json](docs/test_results.json).
+
+| System | Precision | Recall | **Micro-F1** | TP / FP / FN | Invalid |
+|---|---|---|---|---|---|
+| B0 zero-shot | 0.3806 | 0.4250 | **0.4016** | 408 / 664 / 552 | 0 (0.0%) |
+| B3 3-shot | 0.3666 | 0.4510 | **0.4045** | 433 / 748 / 527 | 0 (0.0%) |
+| Q (QLoRA) | 0.8713 | 0.88125 | **0.8762** | 846 / 125 / 114 | 0 (0.0%) |
+
+**Primary comparison (§8), Q against B0:** F1(Q) − F1(B0) = **0.4747**, paired bootstrap 95% CI
+**[0.4387, 0.5101]** (10,000 resamples over sentences, seed 20261126). The lower bound is above 0, so the
+pre-registered criterion **"fine-tuning helped" is met.**
+
+- **Limitation (§7):** sentences from the same abstract are correlated, so this sentence-level interval may be too
+  narrow.
+- **Secondary, descriptive only:** F1(Q) − F1(B3) = 0.4717; F1(B3) − F1(B0) = 0.0029. On test, B3 scored slightly
+  above B0, the comparator chosen on dev. No claim is attached to either difference.
+
+**Amendment 1 sensitivity check:** the one test sentence that also appears in train (test index 36, "Hereditary
+deficiency of the fifth component of complement in man .") is removed, leaving 939 sentences.
+
+| System | Precision | Recall | Micro-F1 | TP / FP / FN |
+|---|---|---|---|---|
+| B0 | 0.3810 | 0.4254 | 0.4020 | 408 / 663 / 551 |
+| B3 | 0.3669 | 0.4515 | 0.4049 | 433 / 747 / 526 |
+| Q | 0.8711 | 0.8811 | 0.8761 | 845 / 125 / 114 |
+
+F1(Q) − F1(B0) = 0.4741, 95% CI [0.4392, 0.5090]: the same verdict as on the full split.
+
+**False positives on test** (descriptive, PLAN step 8):
+
+| Kind of false positive | B0 | B3 | Q |
+|---|---|---|---|
+| Span that doesn't overlap any gold mention | 426 | 523 | 51 |
+| Span that overlaps a gold mention, with the wrong boundary | 102 | 106 | 74 |
+| String that matches no tokens in the sentence (phantom) | 136 | 119 | 0 |
+| **Total** | 664 | 748 | 125 |
+
+**VRAM and time** (RTX 5050; 6.904 GiB free at start for each run):
+
+| System | Mean s/sentence (p50 / p95) | Wall time | Peak VRAM (alloc / reserved) | Free after load |
+|---|---|---|---|---|
+| B0 | 2.669 (1.470 / 9.288) | 2,510.5 s | 2.780 / 2.822 GiB | 4.184 GiB |
+| B3 | 0.599 (0.488 / 1.341) | 563.5 s | 2.825 / 2.896 GiB | 4.184 GiB |
+| Q | 0.795 (0.511 / 2.450) | 747.4 s | 2.903 / 3.027 GiB | 3.938 GiB |
+
+The B0 test run was much slower than B0 on dev on the same GPU (0.450 s/sentence). Its progress log shows 2.4 to 4.2 s per
+sentence in each 50-sentence block up to sentence 800, then about 0.5 s. Peak VRAM stayed at 2.822 GiB reserved and no output hit
+`max_new_tokens`. The cause isn't recorded in the log. Timing only; it doesn't enter any score.
+
+QLoRA training time is in the dev section below: 3,841 s for lr 2e-4, the run that produced Q.
 
 ### Dev: base model (2026-11-26)
 
