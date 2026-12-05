@@ -5,8 +5,10 @@ Qwen3-4B-Instruct-2507 on the NCBI Disease corpus, on consumer GPUs: the base-mo
 and training and everything after it run on an RTX 5050 Laptop GPU (8 GB). See deviation D1 in
 [docs/DEVIATIONS.md](docs/DEVIATIONS.md).
 
-**This is not a state-of-the-art attempt.** BERT-family token classifiers reach much higher F1 on this corpus. The
-question here is narrower: base model (zero-shot and 3-shot) against the same model after QLoRA, under one
+**This is not a state-of-the-art attempt.** Published BERT-family results on NCBI Disease are roughly 0.87–0.89
+entity-level F1: for example BioBERT 0.894 (Lee et al., arXiv 1901.08746) and PubMedBERT 0.878 (Gu et al., arXiv
+2007.15779). This project's scoring maps string outputs to tokens and differs from those setups, so the numbers
+aren't directly comparable, and no state-of-the-art or parity claim is made. The question here is narrower: base model (zero-shot and 3-shot) against the same model after QLoRA, under one
 pre-registered protocol.
 
 **Status:** test results are in (2026-12-05), below. See [docs/PLAN.md](docs/PLAN.md) and the
@@ -132,13 +134,16 @@ summaries are in [docs/runs_dev.json](docs/runs_dev.json).
 
 - **Base comparator** (§5): **B0**, which has the higher dev micro-F1. It is fixed here, before any test run.
 - **VRAM:** 5.05 GiB was free at start and 2.33 GiB after loading the model.
-- **Where the false positives come from** (descriptive, dev only):
+- **Where the false positives come from** (descriptive, dev only). The RTX 3050 columns were computed by an ad-hoc
+  script that isn't in the repo. The RTX 5050 column is the B0 hardware-check run (below), classified by
+  `ner/analyze.py`.
 
-  | Kind of false positive | B0 | B3 |
-  |---|---|---|
-  | Span that doesn't overlap any gold mention, mostly genes and proteins such as "APC" or "betacatenin" | 440 | 582 |
-  | Span that overlaps a gold mention, with the wrong boundary | 95 | 86 |
-  | String that matches no tokens in the sentence, e.g. "(APC)" written without the sentence's spaces | 97 | 89 |
+  | Kind of false positive | B0, RTX 3050 | B3, RTX 3050 | B0, RTX 5050 (`analyze.py`) |
+  |---|---|---|---|
+  | Span that doesn't overlap any gold mention, mostly genes and proteins such as "APC" or "betacatenin" | 440 | 582 | 454 |
+  | Span that overlaps a gold mention, with the wrong boundary | 95 | 86 | 99 |
+  | String that matches no tokens in the sentence, e.g. "(APC)" written without the sentence's spaces | 97 | 89 | 98 |
+  | **Total** | 632 | 757 | 651 |
 
 - **Sentences with no mention:** of the 434 in dev, B0 answered `[]` to 305 and B3 to 188.
 
