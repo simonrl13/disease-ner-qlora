@@ -58,6 +58,20 @@ Each step ends with a commit. Nothing is scored before step 3 is committed.
    corpus's tokenization format, such as spaced parentheses and hyphens, rather than from recognising more diseases.
 9. **Write-up.** README results table with exactly what was measured, deviations log, limitations.
 
+## Training details not fixed by the pre-registration
+
+These were fixed in code at commit `2625732` (`ner/train.py`), before any training result existed. Recorded here
+2026-12-05, after dev selection and before any test run.
+
+- **Loss:** on the compact JSON answer plus the `<|im_end|>` token that ends the assistant turn. Everything else is
+  masked: the system prompt, the sentence, the chat-template tokens and the newline after `<|im_end|>`.
+- **Schedule:** one cosine schedule over the full 2 epochs per learning rate. The epoch-1 checkpoint is therefore
+  taken mid-schedule, not at the end of a separate 1-epoch schedule.
+- **Weight decay:** 0 (the transformers default).
+- **Gradient clipping:** max gradient norm 1.0 (the transformers default).
+- **Non-quantised weights:** bf16, as loaded for inference, not cast to fp32.
+- **Batch:** per-device batch 2 × gradient accumulation 8, which gives the pre-registered effective batch of 16.
+
 ## Hardware and run logging
 
 RTX 3050, 6 GB (Scout measured 5.04 GiB free with the display attached). 4-bit NF4, bf16 compute, no double
