@@ -33,3 +33,20 @@ Changes from the plan or the pre-registration, each logged when it happens.
     different GPUs. Base dev scores came from the RTX 3050, and Q's dev scores will come from the new GPU.
 - **Question for the owner, before any test run (answered above):** which machine runs B0, B3 and Q on test. Running
   all three on the same GPU keeps the paired comparison free of any hardware difference.
+
+## D2 (2026-12-04): training used shared system memory on the RTX 5050
+
+- **What happened:** the plan says an out-of-memory error stops the run, with no silent fallback. Neither training run
+  ran out of memory, but both peaked at 8.504 GiB of reserved VRAM, above the GPU's 7.933 GiB. On Windows (WDDM) the
+  driver then places the excess in shared system memory rather than failing. Peak *allocated* memory was 3.999 GiB,
+  so the excess is the PyTorch allocator's cache, not memory the model used.
+- **How the batch size was chosen:** per-device batch 2 × accumulation 8 (effective batch 16, as pre-registered). In
+  20-step smoke runs, batch 4 × 4 reserved 8.139 GiB and batch 2 × 8 reserved 5.939 GiB, so batch 2 was chosen. The
+  smoke runs didn't reach the full runs' peak.
+- **Observed effect, on time:** epoch 1 at lr 1e-4 took 6,502.5 s (about 19 s per step). Each of the other three
+  epochs took 1,915.8 to 1,921.4 s (about 5.6 s per step). The slow epoch is consistent with shared-memory use, but
+  the cause isn't proven. Training times are therefore not comparable across the two learning rates.
+- **Effect on results:** none expected, since shared memory changes where data sits, not the computation. This is
+  not verified. Both runs completed, and all four candidates were scored with 0 invalid outputs.
+- **Inference is unaffected:** every dev scoring run peaked at 3.027 GiB reserved or less.
+- **Nothing was re-run.**

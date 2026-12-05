@@ -1,7 +1,9 @@
 # disease-ner-qlora
 
 Does QLoRA fine-tuning help a small instruction-tuned LLM extract disease mentions? This repo measures it for
-Qwen3-4B-Instruct-2507 on the NCBI Disease corpus, on a single 6 GB consumer GPU (RTX 3050).
+Qwen3-4B-Instruct-2507 on the NCBI Disease corpus, on consumer GPUs: the base-model dev runs used an RTX 3050 (6 GB),
+and training and everything after it run on an RTX 5050 Laptop GPU (8 GB). See deviation D1 in
+[docs/DEVIATIONS.md](docs/DEVIATIONS.md).
 
 **This is not a state-of-the-art attempt.** BERT-family token classifiers reach much higher F1 on this corpus. The
 question here is narrower: base model (zero-shot and 3-shot) against the same model after QLoRA, under one
@@ -84,6 +86,46 @@ summaries are in [docs/runs_dev.json](docs/runs_dev.json).
 
 - **Sentences with no mention:** of the 434 in dev, B0 answered `[]` to 305 and B3 to 188.
 
+### Dev: hardware check, B0 on the RTX 5050 (2026-12-04)
+
+Descriptive only, decided by the owner in D1. B0 stays the base comparator, and the RTX 3050 numbers above stay the
+results of record. Same code and settings; full dev, 923 sentences.
+
+| GPU | Commit | Precision | Recall | Micro-F1 | TP / FP / FN | Invalid | Mean s/sentence | Peak VRAM (alloc / reserved) |
+|---|---|---|---|---|---|---|---|---|
+| RTX 3050 | `47592fa` | 0.3424 | 0.4180 | 0.3764 | 329 / 632 / 458 | 0 | 0.776 | 2.749 / 2.791 GiB |
+| RTX 5050 Laptop | `f1703c9` | 0.3357 | 0.4180 | 0.3724 | 329 / 651 / 458 | 0 | 0.450 | 2.770 / 2.822 GiB |
+
+The number of sentences whose prediction differs between the two GPUs isn't reported yet: it needs the RTX 3050's
+per-sentence output, which is kept outside git on the other PC.
+
+### Dev: QLoRA candidates and the selected Q (2026-12-04)
+
+Trained on the train split only, at clean commit `2625732`, on the RTX 5050, with the pre-registered §5 settings
+(effective batch 16 as per-device 2 × accumulation 8). One 2-epoch run per learning rate, with a cosine schedule over
+the 2 epochs; the adapter after epoch 1 and after epoch 2 are the candidates. Each is scored on the full dev split
+with B0's prompt. Summaries are in [docs/runs_dev.json](docs/runs_dev.json) and
+[docs/train_runs.json](docs/train_runs.json).
+
+| Candidate | Precision | Recall | **Micro-F1** | TP / FP / FN | Invalid | Mean s/sentence | Peak VRAM (alloc / reserved) |
+|---|---|---|---|---|---|---|---|
+| lr 1e-4, epoch 1 | 0.8622 | 0.8590 | **0.8606** | 676 / 108 / 111 | 0 (0.0%) | 0.678 | 2.893 / 3.027 GiB |
+| lr 1e-4, epoch 2 | 0.8690 | 0.8767 | **0.8729** | 690 / 104 / 97 | 0 (0.0%) | 0.807 | 2.893 / 3.027 GiB |
+| lr 2e-4, epoch 1 | 0.8494 | 0.8310 | **0.8401** | 654 / 116 / 133 | 0 (0.0%) | 0.664 | 2.893 / 3.027 GiB |
+| lr 2e-4, epoch 2 | 0.8697 | 0.8818 | **0.8757** | 694 / 104 / 93 | 0 (0.0%) | 0.688 | 2.893 / 3.027 GiB |
+
+- **Selected Q** (§5, highest dev micro-F1): **lr 2e-4, epoch 2** (`adapters/lr2e-04-ep2`). No tie-break was needed.
+  It is fixed here, before any test run.
+- **Training** (RTX 5050):
+
+  | Learning rate | Steps | Wall time | Final mean train loss | Peak VRAM (alloc / reserved) |
+  |---|---|---|---|---|
+  | 1e-4 | 680 | 8,418 s (epoch 1: 6,502.5 s; epoch 2: 1,915.8 s) | 0.0911 | 3.999 / 8.504 GiB |
+  | 2e-4 | 680 | 3,841 s (epoch 1: 1,921.4 s; epoch 2: 1,919.2 s) | 0.0808 | 3.999 / 8.504 GiB |
+
+  Peak reserved VRAM was above the GPU's 7.93 GiB in both runs, so the driver used shared system memory. Epoch 1 at
+  lr 1e-4 took about 3.4 times as long as every other epoch. See deviation D2.
+
 ## Data
 
 NCBI Disease corpus: R. Islamaj Doğan, R. Leaman, Z. Lu. "NCBI disease corpus: A resource for disease name
@@ -120,6 +162,9 @@ These steps are for Windows with an NVIDIA GPU, with git, uv and Python 3.12 ava
    `docs/prerun_checks.json`.
 5. **Run inference:** `uv run python -m ner.infer run <B0|B3|Q> <smoke|dev|test>`. See the docstring in
    `ner/infer.py`. Scored runs need a clean git tree. Outputs are never overwritten, and test needs `--test-once`.
+6. **Train and select Q:** `uv run python -m ner.train run --lr 1e-4` and `--lr 2e-4`, then score each of the four
+   adapters with `uv run python -m ner.infer run Q dev --adapter adapters/lr<lr>-ep<n>`, then
+   `uv run python -m ner.train select`. See the docstring in `ner/train.py`.
 
 ## Model
 
